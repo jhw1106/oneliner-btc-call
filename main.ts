@@ -35,6 +35,13 @@ function checkCall(line: string): { chars: number; bytes: number } {
     abort(`the call is ${chars} characters; the limit is ${MIN_CHARS}-${MAX_CHARS}`);
   }
   const bytes = Buffer.byteLength(line, "utf8");
+  // One clean sentence, as the judge's first criterion asks: a second
+  // sentence or a stray sentence break would split the call, so refuse
+  // anything that is not exactly one sentence ending in a full stop.
+  const inner = line.slice(0, -1);
+  if (!line.endsWith(".") || inner.includes(".")) {
+    abort("the call must be exactly one sentence ending in a full stop");
+  }
   // One committed sentence: direction + level + timeframe + the read
   // behind it, with no hedging in both directions at once.
   if (!/\$42,000/.test(line) || !/\$50,000/.test(line)) {
